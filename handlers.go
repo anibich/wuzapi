@@ -1262,6 +1262,7 @@ func (s *server) SendAudio() http.HandlerFunc {
 		MimeType      string `json:"mimetype,omitempty"`
 		Convert       *bool  `json:"convert,omitempty"` // default true; false sends the bytes unchanged
 		Seconds       uint32
+		ViewOnce      bool
 		Waveform      []byte
 		ContextInfo   waE2E.ContextInfo
 		QuotedMessage *waE2E.Message `json:"QuotedMessage,omitempty"`
@@ -1380,6 +1381,7 @@ func (s *server) SendAudio() http.HandlerFunc {
 
 		msg := &waE2E.Message{
 			AudioMessage: &waE2E.AudioMessage{
+			ViewOnce: proto.Bool(t.ViewOnce),
 				URL:           proto.String(uploaded.URL),
 				DirectPath:    proto.String(uploaded.DirectPath),
 				MediaKey:      uploaded.MediaKey,
@@ -1481,6 +1483,7 @@ func (s *server) SendImage() http.HandlerFunc {
 		MimeType      string
 		ContextInfo   waE2E.ContextInfo
 		MentionAll    bool
+		ViewOnce      bool
 		QuotedMessage *waE2E.Message `json:"QuotedMessage,omitempty"`
 	}
 
@@ -1560,6 +1563,7 @@ func (s *server) SendImage() http.HandlerFunc {
 		}
 
 		msg := &waE2E.Message{ImageMessage: &waE2E.ImageMessage{
+			ViewOnce: proto.Bool(t.ViewOnce),
 			Caption:    proto.String(t.Caption),
 			URL:        proto.String(uploaded.URL),
 			DirectPath: proto.String(uploaded.DirectPath),
@@ -1817,6 +1821,7 @@ func (s *server) SendVideo() http.HandlerFunc {
 		MimeType      string
 		Convert       *bool `json:"convert,omitempty"` // default true; false sends the bytes unchanged
 		ContextInfo   waE2E.ContextInfo
+		ViewOnce      bool
 		MentionAll    bool
 		QuotedMessage *waE2E.Message `json:"QuotedMessage,omitempty"`
 	}
@@ -1907,6 +1912,7 @@ func (s *server) SendVideo() http.HandlerFunc {
 		}
 
 		msg := &waE2E.Message{VideoMessage: &waE2E.VideoMessage{
+			ViewOnce: proto.Bool(t.ViewOnce),
 			Caption:    proto.String(t.Caption),
 			URL:        proto.String(uploaded.URL),
 			DirectPath: proto.String(uploaded.DirectPath),
