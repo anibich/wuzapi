@@ -1426,7 +1426,7 @@ func (s *server) SendAudio() http.HandlerFunc {
 			msg.AudioMessage.ContextInfo.IsForwarded = proto.Bool(true)
 		}
 
-		resp, err = sendMessageWithRecovery(txtid, client, context.Background(), recipient, msg, whatsmeow.SendRequestExtra{ID: msgid})
+		resp, err = sendMessageWithRecovery(txtid, client, context.Background(), recipient, visualizacaoUnica(msg, t.ViewOnce), whatsmeow.SendRequestExtra{ID: msgid})
 		if err != nil {
 			s.Respond(w, r, http.StatusInternalServerError, errors.New(fmt.Sprintf("Error sending message: %v", err)))
 			return
@@ -1619,7 +1619,7 @@ func (s *server) SendImage() http.HandlerFunc {
 			msg.ImageMessage.ContextInfo.IsForwarded = proto.Bool(true)
 		}
 
-		resp, err = sendMessageWithRecovery(txtid, clientManager.GetWhatsmeowClient(txtid), context.Background(), recipient, msg, whatsmeow.SendRequestExtra{ID: msgid})
+		resp, err = sendMessageWithRecovery(txtid, clientManager.GetWhatsmeowClient(txtid), context.Background(), recipient, visualizacaoUnica(msg, t.ViewOnce), whatsmeow.SendRequestExtra{ID: msgid})
 		if err != nil {
 			s.Respond(w, r, http.StatusInternalServerError, errors.New(fmt.Sprintf("Error sending message: %v", err)))
 			return
@@ -1973,7 +1973,7 @@ func (s *server) SendVideo() http.HandlerFunc {
 			msg.VideoMessage.ContextInfo.IsForwarded = proto.Bool(true)
 		}
 
-		resp, err = sendMessageWithRecovery(txtid, clientManager.GetWhatsmeowClient(txtid), context.Background(), recipient, msg, whatsmeow.SendRequestExtra{ID: msgid})
+		resp, err = sendMessageWithRecovery(txtid, clientManager.GetWhatsmeowClient(txtid), context.Background(), recipient, visualizacaoUnica(msg, t.ViewOnce), whatsmeow.SendRequestExtra{ID: msgid})
 		if err != nil {
 			s.Respond(w, r, http.StatusInternalServerError, errors.New(fmt.Sprintf("error sending message: %v", err)))
 			return
@@ -8290,4 +8290,17 @@ func (s *server) publishSentMessageEvent(token, userID, txtid string, recipient 
 		}
 		safeGo("sendSendMessageEvent", func() { sendEventWithWebHook(mycli, hookmap, "") })
 	}
+}
+
+// visualizacaoUnica embrulha a midia no mesmo formato dos aplicativos oficiais:
+// V2 para foto e video, V2Extension para audio.
+func visualizacaoUnica(msg *waE2E.Message, unica bool) *waE2E.Message {
+	if !unica {
+		return msg
+	}
+	wrapper := &waE2E.FutureProofMessage{Message: msg}
+	if msg.AudioMessage != nil {
+		return &waE2E.Message{ViewOnceMessageV2Extension: wrapper}
+	}
+	return &waE2E.Message{ViewOnceMessageV2: wrapper}
 }
